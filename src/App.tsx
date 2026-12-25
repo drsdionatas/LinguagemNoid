@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
-import { BookOpen, Shapes, Brain, List, Flame } from 'lucide-react';
+import { List, Flame } from 'lucide-react';
 import { AppMode, CategoryKey, UserStats, VocabItem } from './types';
 import { VOCABULARY_DATA, CATEGORIES } from './data/vocabulary';
 import { INITIAL_USER_STATS, updateStatsOnAnswer } from './utils/quizLogic';
@@ -26,17 +26,17 @@ function loadStats(): UserStats {
   return INITIAL_USER_STATS;
 }
 
-const MODES: { key: AppMode; label: string; Icon: typeof BookOpen }[] = [
-  { key: 'study', label: 'Estudar', Icon: BookOpen },
-  { key: 'match', label: 'Associar', Icon: Shapes },
-  { key: 'quiz', label: 'Quiz', Icon: Brain },
+const MODES: { key: AppMode; label: string; glyph: string }[] = [
+  { key: 'study', label: 'Estudar', glyph: '学' },
+  { key: 'match', label: 'Associar', glyph: '配' },
+  { key: 'quiz', label: 'Quiz', glyph: '考' },
 ];
 
 const toggleId = (list: string[], id: string) =>
   list.includes(id) ? list.filter(x => x !== id) : [...list, id];
 
 const Loading = () => (
-  <div className="flex-1 flex items-center justify-center text-xs text-[#666666]">Carregando…</div>
+  <div className="flex-1 flex items-center justify-center text-xs text-paper-4">Carregando…</div>
 );
 
 export default function App() {
@@ -110,73 +110,81 @@ export default function App() {
 
   const accuracy = stats.totalAnswered > 0 ? Math.round((stats.totalCorrect / stats.totalAnswered) * 100) : 0;
 
+  const learnedPct = Math.round((stats.learnedIds.length / VOCABULARY_DATA.length) * 100);
+
   return (
-    <div className="min-h-[100dvh] flex flex-col bg-black text-white safe-area">
-      <header className="sticky top-0 z-30 bg-black border-b border-[#1A1A1A] px-3 pt-2 pb-2 space-y-2">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="font-hanzi text-2xl text-[#00E676] leading-none" aria-hidden="true">语</span>
+    <div className="h-[100dvh] flex flex-col bg-ink text-paper safe-area overflow-hidden">
+      {/* ===== Cabeçalho ===== */}
+      <header className="shrink-0 z-30 bg-ink px-4 pt-3 pb-2 short:pt-1.5 short:pb-1">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="seal w-9 h-9 short:w-7 short:h-7 short:text-base text-xl -rotate-6 shrink-0" aria-hidden="true">语</span>
             <div className="min-w-0">
-              <h1 className="text-base font-bold leading-tight tracking-tight truncate">
-                Linguagem<span className="text-[#00E676]">Noid</span>
+              <h1 className="font-display text-[19px] font-bold leading-none tracking-tight truncate">
+                Linguagem<span className="text-seal">Noid</span>
               </h1>
-              <p className="text-[10px] text-[#888888] leading-tight">
-                Mandarim • {stats.learnedIds.length}/{VOCABULARY_DATA.length} aprendidas • {accuracy}% acertos
-              </p>
+              <p className="eyebrow mt-1 !text-[9px] short:hidden">Mandarim · 普通话</p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
-            <span className="flex items-center gap-1 text-xs text-[#FFD600]" title="Sequência atual / recorde">
-              <Flame size={14} /> {stats.currentStreak}
-              <span className="text-[#666666]">/ {stats.bestStreak}</span>
-            </span>
-            <button
-              onClick={() => setIsListOpen(true)}
-              className="p-2.5 rounded-lg bg-[#111111] border border-[#262626] text-[#B0B0B0] hover:text-white btn-amoled-touch"
-              aria-label="Abrir lista de palavras"
+
+          <div className="flex items-center gap-2 shrink-0">
+            <div
+              className="flex items-center gap-1.5 h-9 pl-2.5 pr-3 rounded-full border border-line bg-ink-1"
+              title="Sequência atual / recorde"
+              aria-label={`Sequência ${stats.currentStreak}, recorde ${stats.bestStreak}`}
             >
-              <List size={18} />
-            </button>
+              <Flame size={15} className={stats.currentStreak > 0 ? 'text-gold fill-gold/30' : 'text-paper-4'} />
+              <span className="text-sm font-bold tabular-nums">{stats.currentStreak}</span>
+              <span className="text-[11px] text-paper-4 tabular-nums">/{stats.bestStreak}</span>
+            </div>
           </div>
         </div>
 
-        <nav className="grid grid-cols-3 gap-1.5" aria-label="Modos">
-          {MODES.map(({ key, label, Icon }) => (
-            <button
-              key={key}
-              onClick={() => handleSelectMode(key)}
-              className={`flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-xs font-semibold border btn-amoled-touch ${
-                mode === key
-                  ? 'bg-[#00E676] text-black border-[#00E676]'
-                  : 'bg-[#0B0B0B] text-[#B0B0B0] border-[#222222]'
-              }`}
-              aria-pressed={mode === key}
-            >
-              <Icon size={15} /> {label}
-            </button>
-          ))}
-        </nav>
+        {/* Progresso: palavras aprendidas e acertos */}
+        <div className="mt-3 flex items-center gap-3 short:hidden">
+          <div
+            className="flex-1 h-[3px] rounded-full bg-ink-3 overflow-hidden"
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={VOCABULARY_DATA.length}
+            aria-valuenow={stats.learnedIds.length}
+            aria-label="Palavras aprendidas"
+          >
+            <div className="h-full bg-seal rounded-full" style={{ width: `${Math.max(learnedPct, 2)}%` }} />
+          </div>
+          <span className="text-[11px] text-paper-3 tabular-nums whitespace-nowrap">
+            <b className="text-paper font-semibold">{stats.learnedIds.length}</b>/{VOCABULARY_DATA.length} ·{' '}
+            <b className="text-paper font-semibold">{accuracy}%</b> acertos
+          </span>
+        </div>
 
         {mode !== 'quiz' && (
-          <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
-            {CATEGORIES.map(cat => (
-              <button
-                key={cat.key}
-                onClick={() => handleSelectCategory(cat.key as CategoryKey)}
-                className={`text-[11px] px-2.5 py-1.5 rounded-md border whitespace-nowrap btn-amoled-touch ${
-                  category === cat.key
-                    ? 'bg-[#222222] text-[#00E676] border-[#00E676]/60 font-semibold'
-                    : 'bg-[#0E0E0E] text-[#777777] border-[#1C1C1C]'
-                }`}
-              >
-                {cat.icone} {cat.nome}
-              </button>
-            ))}
+          <div className="mt-3 short:mt-1.5 -mx-4 px-4 flex gap-1.5 overflow-x-auto no-scrollbar" role="tablist" aria-label="Categorias">
+            {CATEGORIES.map(cat => {
+              const active = category === cat.key;
+              return (
+                <button
+                  key={cat.key}
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => handleSelectCategory(cat.key as CategoryKey)}
+                  className={`h-8 short:h-7 px-3 rounded-full border text-xs whitespace-nowrap tap ${
+                    active
+                      ? 'bg-paper text-ink border-paper font-semibold'
+                      : 'bg-transparent text-paper-3 border-line'
+                  }`}
+                >
+                  <span className="mr-1" aria-hidden="true">{cat.icone}</span>
+                  {cat.nome}
+                </button>
+              );
+            })}
           </div>
         )}
       </header>
 
-      <main className="flex-1 flex flex-col px-2 py-2">
+      {/* ===== Conteúdo ===== */}
+      <main className="flex-1 min-h-0 flex flex-col px-3 pt-1 overflow-y-auto no-scrollbar">
         <Suspense fallback={<Loading />}>
           {mode === 'study' && (
             <StudyMode
@@ -211,6 +219,44 @@ export default function App() {
           )}
         </Suspense>
       </main>
+
+      {/* ===== Barra inferior (alcance do polegar) ===== */}
+      <nav className="shrink-0 border-t border-line bg-ink safe-bottom" aria-label="Modos">
+        <div className="grid grid-cols-4 max-w-xl mx-auto">
+          {MODES.map(({ key, label, glyph }) => {
+            const active = mode === key;
+            return (
+              <button
+                key={key}
+                onClick={() => handleSelectMode(key)}
+                className="flex flex-col items-center justify-center gap-0.5 pt-2 pb-1 short:pt-1 short:pb-0 tap"
+                aria-current={active ? 'page' : undefined}
+              >
+                <span
+                  className={`w-11 h-8 rounded-full flex items-center justify-center font-hanzi text-[19px] font-bold leading-none ${
+                    active ? 'bg-seal-soft text-seal' : 'text-paper-4'
+                  }`}
+                  lang="zh-CN"
+                  aria-hidden="true"
+                >
+                  {glyph}
+                </span>
+                <span className={`text-[11px] short:sr-only ${active ? 'text-paper font-semibold' : 'text-paper-3'}`}>{label}</span>
+              </button>
+            );
+          })}
+          <button
+            onClick={() => setIsListOpen(true)}
+            className="flex flex-col items-center justify-center gap-0.5 pt-2 pb-1 short:pt-1 short:pb-0 tap"
+            aria-label="Abrir lista de palavras"
+          >
+            <span className="w-11 h-8 rounded-full flex items-center justify-center text-paper-4" aria-hidden="true">
+              <List size={19} />
+            </span>
+            <span className="text-[11px] text-paper-3 short:sr-only">Palavras</span>
+          </button>
+        </div>
+      </nav>
 
       {isListOpen && (
         <Suspense fallback={null}>

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Volume2, Snail, Check, X, Flame, RotateCcw, Award } from 'lucide-react';
+import { Volume2, Snail, Check, X, Flame, ArrowRight } from 'lucide-react';
 import { VocabItem } from '../types';
 import { pickAnswerOptions, getToneInfo } from '../utils/quizLogic';
 import { mandarinAudio } from '../utils/audio';
@@ -101,104 +101,86 @@ export const AssociationMode: React.FC<AssociationModeProps> = ({
 
   if (!target || pool.length < 4) {
     return (
-      <div className="flex flex-col items-center justify-center p-8 text-center text-[#B0B0B0]">
-        <p className="text-sm">Selecione uma categoria com pelo menos 4 palavras para o modo Associação.</p>
+      <div className="flex-1 flex flex-col items-center justify-center p-8 text-center text-paper-3">
+        <p className="text-sm">Escolha uma categoria com pelo menos 4 palavras para associar.</p>
       </div>
     );
   }
 
   return (
-    <div className="w-full h-full flex flex-col justify-between max-w-2xl mx-auto px-3 py-1">
-      {/* Top Header: Score & Streak */}
-      <div className="flex items-center justify-between mb-2 px-1">
-        <div className="flex items-center gap-2">
-          <span className="text-[11px] font-mono uppercase tracking-wider text-[#888888]">
-            Associação • Som, Hanzi e Imagem
+    <div className="w-full h-full flex flex-col max-w-2xl mx-auto min-h-0 pt-2">
+      {/* Placar */}
+      <div className="flex items-center justify-between mb-3">
+        <span className="eyebrow">Som · Hanzi · Imagem</span>
+        <div className="flex items-center gap-2 text-xs tabular-nums">
+          <span className="flex items-center gap-1 text-gold font-bold">
+            <Flame size={14} className="fill-gold/30" /> {currentStreak}
           </span>
-        </div>
-
-        <div className="flex items-center gap-3">
-          {/* Streak indicator */}
-          <div className="flex items-center gap-1 text-xs font-bold text-[#FF9100] bg-[#FF9100]/10 px-2.5 py-1 rounded-full border border-[#FF9100]/30">
-            <Flame size={14} className="fill-[#FF9100]" />
-            <span>{currentStreak}</span>
-          </div>
-
-          {/* Session score */}
-          <div className="flex items-center gap-1 text-xs font-mono font-bold text-white bg-[#111111] px-2.5 py-1 rounded-full border border-[#262626]">
-            <span>{sessionScore}/{sessionCount}</span>
-          </div>
+          <span className="text-paper-4">|</span>
+          <span className="text-paper-2 font-semibold">
+            {sessionScore}
+            <span className="text-paper-4">/{sessionCount}</span>
+          </span>
         </div>
       </div>
 
-      {/* Target Word Display (Hanzi + Pinyin + Audio Replay Buttons) */}
-      <div className="bg-[#0A0A0A] border border-[#222222] rounded-2xl p-4 mb-3 flex flex-col items-center justify-center text-center shadow-lg relative">
-        {/* Tone indicator pill */}
+      {/* Palavra-alvo */}
+      <div className="relative rounded-2xl border border-line bg-ink-1 px-4 pt-5 pb-4 flex flex-col items-center text-center">
         {toneInfo && (
           <span
-            className="absolute top-2.5 right-3 text-[10px] font-mono font-semibold px-2 py-0.5 rounded"
-            style={{
-              backgroundColor: `${toneInfo.color}15`,
-              color: toneInfo.color,
-              border: `1px solid ${toneInfo.color}44`,
-            }}
+            className="absolute top-3 left-3 text-[11px] font-bold px-2 py-0.5 rounded-full"
+            style={{ color: toneInfo.color, backgroundColor: `${toneInfo.color}1A` }}
           >
-            {toneInfo.shortName}
+            {toneInfo.number === 0 ? 'neutro' : `${toneInfo.number}º tom`}
           </span>
         )}
 
-        {/* Big Hanzi */}
-        <div className="font-hanzi text-6xl sm:text-7xl font-bold text-white tracking-wide my-1">
+        {isAnswered && (
+          <span
+            className={`stamp seal-outline absolute top-3 right-3 w-11 h-11 text-2xl ${isCorrect ? 'text-jade' : 'text-seal'}`}
+            lang="zh-CN"
+            aria-label={isCorrect ? 'Certo' : 'Errado'}
+          >
+            {isCorrect ? '对' : '错'}
+          </span>
+        )}
+
+        <div className="font-hanzi text-[64px] sm:text-7xl font-bold text-paper leading-none mt-2" lang="zh-CN">
           {target.hanzi}
         </div>
+        <div className="font-pinyin text-xl font-semibold text-paper-2 mt-2">{target.pinyin}</div>
 
-        {/* Pinyin */}
-        <div className="text-2xl font-bold text-[#B0B0B0] font-sans-sc">
-          {target.pinyin}
-        </div>
-
-        {/* Immediate Audio Playback buttons */}
-        <div className="flex items-center gap-2 mt-3">
+        <div className="flex items-center gap-2 mt-4">
           <button
             type="button"
             onClick={handleReplayNormal}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#151515] border border-[#333333] hover:border-[#00E676] text-white text-xs font-semibold btn-amoled-touch"
-            aria-label="Repetir áudio normal"
+            className="h-10 flex items-center gap-1.5 px-4 rounded-full bg-paper/[0.08] text-paper text-xs font-bold tap"
+            aria-label="Ouvir de novo"
           >
-            <Volume2 size={15} className="text-[#00E676]" />
-            <span>Repetir (1.0x)</span>
+            <Volume2 size={15} /> Ouvir
           </button>
-
           <button
             type="button"
             onClick={handleReplaySlow}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#151515] border border-[#333333] hover:border-[#00E5FF] text-[#B0B0B0] hover:text-white text-xs font-medium btn-amoled-touch"
-            aria-label="Repetir áudio lento"
+            className="h-10 flex items-center gap-1.5 px-4 rounded-full bg-sky/10 text-sky text-xs font-bold tap"
+            aria-label="Ouvir devagar"
           >
-            <Snail size={15} className="text-[#00E5FF]" />
-            <span>Lento (0.65x)</span>
+            <Snail size={15} /> Devagar
           </button>
         </div>
       </div>
 
-      {/* 4 Large Visual Cards (associação visual) */}
-      <div className="grid grid-cols-2 gap-3 flex-1 items-stretch my-1">
+      {/* 4 cartões */}
+      <div className="grid grid-cols-2 gap-2.5 flex-1 min-h-0 mt-3 auto-rows-fr">
         {options.map((option, idx) => {
           const isThisSelected = selectedId === option.id;
           const isTarget = option.id === target.id;
 
-          let cardStyle = 'bg-[#0B0B0B] border-[#222222] text-white hover:border-[#444444]';
-
+          let cardStyle = 'border-line bg-ink-1 text-paper';
           if (isAnswered) {
-            if (isTarget) {
-              // Correct option always highlighted green
-              cardStyle = 'bg-[#00E676]/15 border-[#00E676] text-white shadow-[0_0_20px_rgba(0,230,118,0.3)] ring-2 ring-[#00E676]';
-            } else if (isThisSelected && !isTarget) {
-              // Wrong selected option highlighted red
-              cardStyle = 'bg-[#FF5252]/15 border-[#FF5252] text-white shadow-[0_0_20px_rgba(255,82,82,0.3)] ring-2 ring-[#FF5252]';
-            } else {
-              cardStyle = 'bg-black border-[#181818] opacity-35';
-            }
+            if (isTarget) cardStyle = 'border-jade bg-jade/10 text-paper';
+            else if (isThisSelected) cardStyle = 'border-seal bg-seal/10 text-paper';
+            else cardStyle = 'border-line bg-ink opacity-30';
           }
 
           return (
@@ -207,58 +189,45 @@ export const AssociationMode: React.FC<AssociationModeProps> = ({
               type="button"
               onClick={() => handleCardClick(option)}
               disabled={isAnswered && isCorrect === true}
-              className={`relative flex flex-col items-center justify-center p-3 rounded-2xl border transition-all btn-amoled-touch min-h-[110px] sm:min-h-[140px] select-none ${cardStyle}`}
-              aria-label={`Opção ${option.traducao}`}
+              className={`relative flex flex-col items-center justify-center gap-2 p-3 rounded-2xl border-[1.5px] min-h-[104px] tap ${cardStyle}`}
+              aria-label={`Opção ${idx + 1}: ${option.traducao}`}
             >
-              {/* Option Number Tag */}
-              <span className="absolute top-2 left-2 text-[10px] font-mono text-[#555555]">
-                #{idx + 1}
-              </span>
+              <span className="absolute top-2 left-2.5 text-[10px] font-bold text-paper-4 tabular-nums">{idx + 1}</span>
 
-              {/* Status Icon Indicator */}
               {isAnswered && isTarget && (
-                <div className="absolute top-2 right-2 bg-[#00E676] text-black rounded-full p-1">
-                  <Check size={14} strokeWidth={3} />
-                </div>
+                <span className="absolute top-2 right-2 w-5 h-5 rounded-full bg-jade text-ink flex items-center justify-center">
+                  <Check size={12} strokeWidth={3} />
+                </span>
               )}
               {isAnswered && isThisSelected && !isTarget && (
-                <div className="absolute top-2 right-2 bg-[#FF5252] text-white rounded-full p-1">
-                  <X size={14} strokeWidth={3} />
-                </div>
+                <span className="absolute top-2 right-2 w-5 h-5 rounded-full bg-seal text-paper flex items-center justify-center">
+                  <X size={12} strokeWidth={3} />
+                </span>
               )}
 
-              {/* Big High-Resolution Emoji/Visual Symbol */}
-              <div className="text-5xl sm:text-6xl mb-1 filter drop-shadow select-none">
+              <span className="text-[44px] sm:text-6xl leading-none" aria-hidden="true">
                 {option.icone}
-              </div>
-
-              {/* Meaning clue shown after answer or subtitled */}
-              <span
-                className={`text-xs sm:text-sm font-semibold tracking-wide text-center leading-tight transition-opacity ${
-                  isAnswered ? 'opacity-100 text-white' : 'text-[#888888]'
-                }`}
-              >
-                {option.traducao}
               </span>
+              <span className="text-[13px] font-semibold leading-tight text-center text-paper-2">{option.traducao}</span>
             </button>
           );
         })}
       </div>
 
-      {/* Bottom Manual Next Button if needed on mistake */}
-      <div className="w-full pt-2 flex items-center justify-center">
+      {/* Rodapé */}
+      <div className="shrink-0 py-2.5 min-h-[68px] flex items-center">
         {isAnswered && !isCorrect ? (
           <button
             type="button"
             onClick={handleNextCard}
-            className="w-full py-3 px-6 rounded-xl bg-white text-black font-bold text-sm btn-amoled-touch flex items-center justify-center gap-2 shadow-[0_0_15px_rgba(255,255,255,0.2)]"
+            className="rise w-full h-12 rounded-full bg-seal text-paper font-bold text-[15px] flex items-center justify-center gap-2 tap"
           >
-            <span>Tentar Próxima Palavra</span>
-            <RotateCcw size={16} />
+            <span>Próxima palavra</span>
+            <ArrowRight size={18} />
           </button>
         ) : (
-          <p className="text-[11px] text-[#666666] text-center font-mono py-1">
-            Toque na imagem correspondente ao som e ideograma
+          <p className="w-full text-xs text-paper-4 text-center">
+            {isAnswered ? 'Isso! Indo para a próxima…' : 'Toque na imagem que combina com o som'}
           </p>
         )}
       </div>

@@ -1,5 +1,5 @@
 import React, { useRef, useState, useEffect } from 'react';
-import { Eraser, PenTool, Eye, EyeOff, RotateCcw } from 'lucide-react';
+import { PenLine, Eye, EyeOff, RotateCcw } from 'lucide-react';
 
 interface TianzigeGridProps {
   hanzi: string;
@@ -44,7 +44,7 @@ export const TianzigeGrid: React.FC<TianzigeGridProps> = ({
       ctx.scale(dpr, dpr);
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
-      ctx.strokeStyle = '#00E676'; // S-Pen / touch stroke in AMOLED vibrant green
+      ctx.strokeStyle = '#E3B04B'; // traço dourado: contrasta com o Hanzi cor de papel e a grade vermelha
       ctx.lineWidth = 4;
     }
   };
@@ -136,98 +136,48 @@ export const TianzigeGrid: React.FC<TianzigeGridProps> = ({
     setIsDrawing(false);
   };
 
+  const GRID = '#E5483B';
+
   return (
     <div className={`flex flex-col items-center justify-center relative select-none ${className}`}>
-      {/* Tianzige Practice Box */}
+      {/* Grade de caligrafia: linhas vermelhas como no papel de treino tradicional */}
       <div
         ref={containerRef}
-        className="relative w-[min(65vw,220px)] h-[min(65vw,220px)] sm:w-[250px] sm:h-[250px] md:w-[280px] md:h-[280px] landscape:w-[145px] landscape:h-[145px] border-2 border-[#333333] bg-black rounded-xl overflow-hidden shadow-2xl flex items-center justify-center transition-all"
-        style={{ aspectRatio: '1 / 1' }}
+        className="relative w-[min(70vw,250px)] h-[min(70vw,250px)] sm:w-[280px] sm:h-[280px] landscape:w-[min(42vh,220px)] landscape:h-[min(42vh,220px)] short:w-[min(40vh,200px)] short:h-[min(40vh,200px)] bg-ink rounded-[4px] overflow-hidden flex items-center justify-center"
+        style={{ aspectRatio: '1 / 1', boxShadow: `inset 0 0 0 2px ${GRID}99` }}
       >
-        {/* SVG Grid Overlay (Tianzige / Mizige) */}
-        <svg
-          className="absolute inset-0 w-full h-full pointer-events-none"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          {/* Outer Border Accent (internal inset) */}
-          <rect
-            x="4"
-            y="4"
-            width="calc(100% - 8px)"
-            height="calc(100% - 8px)"
-            fill="none"
-            stroke="#1A1A1A"
-            strokeWidth="1"
-          />
-
-          {/* Diagonals (米字格 Mizige) */}
+        <svg className="absolute inset-0 w-full h-full pointer-events-none" xmlns="http://www.w3.org/2000/svg">
           {gridType === 'mi' && (
             <>
-              <line
-                x1="0"
-                y1="0"
-                x2="100%"
-                y2="100%"
-                stroke="#262626"
-                strokeWidth="1.2"
-                strokeDasharray="4 4"
-              />
-              <line
-                x1="100%"
-                y1="0"
-                x2="0"
-                y2="100%"
-                stroke="#262626"
-                strokeWidth="1.2"
-                strokeDasharray="4 4"
-              />
+              <line x1="0" y1="0" x2="100%" y2="100%" stroke={GRID} strokeOpacity="0.28" strokeWidth="1" strokeDasharray="5 5" />
+              <line x1="100%" y1="0" x2="0" y2="100%" stroke={GRID} strokeOpacity="0.28" strokeWidth="1" strokeDasharray="5 5" />
             </>
           )}
-
-          {/* Vertical Center Line */}
-          <line
-            x1="50%"
-            y1="0"
-            x2="50%"
-            y2="100%"
-            stroke="#262626"
-            strokeWidth="1.5"
-            strokeDasharray="5 4"
-          />
-
-          {/* Horizontal Center Line */}
-          <line
-            x1="0"
-            y1="50%"
-            x2="100%"
-            y2="50%"
-            stroke="#262626"
-            strokeWidth="1.5"
-            strokeDasharray="5 4"
-          />
+          <line x1="50%" y1="0" x2="50%" y2="100%" stroke={GRID} strokeOpacity="0.42" strokeWidth="1" strokeDasharray="6 5" />
+          <line x1="0" y1="50%" x2="100%" y2="50%" stroke={GRID} strokeOpacity="0.42" strokeWidth="1" strokeDasharray="6 5" />
         </svg>
 
-        {/* Giant Hanzi Ideogram with character count and orientation awareness */}
+        {/* Hanzi gigante */}
         <div
-          className={`font-hanzi select-none leading-none tracking-normal text-center whitespace-nowrap flex items-center justify-center transition-opacity duration-150 z-10 px-1 ${
-            internalGuideVisible ? 'opacity-100 text-white' : 'opacity-10 text-[#555555]'
+          lang="zh-CN"
+          className={`font-hanzi font-bold select-none leading-none text-center whitespace-nowrap flex items-center justify-center transition-opacity duration-150 z-10 px-1 ${
+            internalGuideVisible ? 'opacity-100 text-paper' : 'opacity-[0.07] text-paper'
           }`}
           style={{
             fontSize:
               hanzi.length === 1
-                ? 'clamp(4.2rem, min(18vw, 24vh), 7rem)'
+                ? 'clamp(4.5rem, min(44vw, 26vh), 9rem)'
                 : hanzi.length === 2
-                ? 'clamp(2.4rem, min(10vw, 15vh), 4.2rem)'
-                : 'clamp(1.7rem, min(7vw, 11vh), 2.8rem)',
-            textShadow: '0 0 1px rgba(255,255,255,0.4)',
-            letterSpacing: hanzi.length > 1 ? '-0.04em' : 'normal',
+                ? 'clamp(2.6rem, min(26vw, 15vh), 5.2rem)'
+                : 'clamp(1.8rem, min(18vw, 11vh), 3.4rem)',
+            letterSpacing: hanzi.length > 1 ? '-0.02em' : 'normal',
           }}
           aria-label={`Caractere Hanzi ${hanzi}`}
         >
           {hanzi}
         </div>
 
-        {/* Interactive Tracing Canvas (for S-Pen / touch finger) */}
+        {/* Canvas de traçado (dedo ou S-Pen) */}
         {activeWritingMode && (
           <canvas
             ref={canvasRef}
@@ -239,15 +189,17 @@ export const TianzigeGrid: React.FC<TianzigeGridProps> = ({
           />
         )}
 
-        {/* Status watermark inside grid */}
-        <div className="absolute top-1.5 left-2 text-[9px] uppercase tracking-wider text-[#666666] font-mono font-medium pointer-events-none flex items-center gap-1">
-          <span className="font-hanzi text-xs text-[#888888]">{gridType === 'mi' ? '米' : '田'}</span>
-          <span>{gridType === 'mi' ? 'Mizige' : 'Tianzige'}</span>
-        </div>
+        <span
+          className="absolute top-1.5 left-2 font-hanzi text-[11px] text-seal/70 pointer-events-none"
+          lang="zh-CN"
+          aria-hidden="true"
+        >
+          {gridType === 'mi' ? '米字格' : '田字格'}
+        </span>
       </div>
 
-      {/* Writing Tools Bar (Right under Tianzige for immediate thumb reach) */}
-      <div className="mt-2.5 flex items-center justify-center gap-2 max-w-full px-2">
+      {/* Ferramentas de escrita */}
+      <div className="mt-3 short:mt-2 flex items-center justify-center gap-1.5 max-w-full">
         <button
           type="button"
           onClick={() => {
@@ -256,15 +208,14 @@ export const TianzigeGrid: React.FC<TianzigeGridProps> = ({
               setTimeout(resizeCanvas, 50);
             }
           }}
-          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors btn-amoled-touch ${
-            activeWritingMode
-              ? 'bg-[#00E676] text-black border-[#00E676] font-semibold'
-              : 'bg-black text-[#B0B0B0] border-[#262626] hover:text-white hover:border-[#444444]'
+          className={`h-9 flex items-center gap-1.5 px-3.5 rounded-full text-xs font-semibold border tap ${
+            activeWritingMode ? 'bg-gold text-ink border-gold' : 'bg-transparent text-paper-2 border-line-2'
           }`}
-          aria-label={activeWritingMode ? 'Desativar escrita S-Pen' : 'Ativar escrita S-Pen / Dedo'}
+          aria-pressed={activeWritingMode}
+          aria-label={activeWritingMode ? 'Desativar escrita na tela' : 'Ativar escrita com dedo ou S-Pen'}
         >
-          <PenTool size={13} />
-          <span>{activeWritingMode ? 'Escrita S-Pen Ativa' : 'Traçar na Tela'}</span>
+          <PenLine size={14} />
+          <span>{activeWritingMode ? 'Escrevendo' : 'Traçar'}</span>
         </button>
 
         {activeWritingMode && (
@@ -272,14 +223,12 @@ export const TianzigeGrid: React.FC<TianzigeGridProps> = ({
             type="button"
             onClick={clearCanvas}
             disabled={!hasDrawn}
-            className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs border transition-colors btn-amoled-touch ${
-              hasDrawn
-                ? 'bg-black text-[#FF5252] border-[#333333] hover:bg-[#111111]'
-                : 'bg-black text-[#444444] border-[#1F1F1F] cursor-not-allowed'
+            className={`h-9 flex items-center gap-1.5 px-3 rounded-full text-xs border tap ${
+              hasDrawn ? 'text-paper-2 border-line-2' : 'text-paper-4 border-line opacity-60'
             }`}
             aria-label="Limpar traço"
           >
-            <RotateCcw size={13} />
+            <RotateCcw size={14} />
             <span>Limpar</span>
           </button>
         )}
@@ -291,12 +240,15 @@ export const TianzigeGrid: React.FC<TianzigeGridProps> = ({
             setInternalGuideVisible(next);
             if (onToggleGuide) onToggleGuide();
           }}
-          className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-black text-[#B0B0B0] border border-[#262626] hover:text-white hover:border-[#444444] btn-amoled-touch"
-          aria-label={internalGuideVisible ? 'Ocultar guia de traço' : 'Mostrar guia de traço'}
+          className={`h-9 flex items-center gap-1.5 px-3 rounded-full text-xs border tap ${
+            internalGuideVisible ? 'text-paper-2 border-line-2' : 'text-gold border-gold/50'
+          }`}
+          aria-pressed={!internalGuideVisible}
+          aria-label={internalGuideVisible ? 'Ocultar guia para escrever de memória' : 'Mostrar guia'}
           title="Oculte para praticar de memória"
         >
-          {internalGuideVisible ? <EyeOff size={13} /> : <Eye size={13} />}
-          <span>{internalGuideVisible ? 'Guia ON' : 'Guia OFF'}</span>
+          {internalGuideVisible ? <Eye size={14} /> : <EyeOff size={14} />}
+          <span>{internalGuideVisible ? 'Guia' : 'De memória'}</span>
         </button>
       </div>
     </div>

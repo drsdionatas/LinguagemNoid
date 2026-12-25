@@ -20,7 +20,7 @@ export function getToneInfo(tom: number): ToneInfo {
         shortName: '1º Tom (mā)',
         symbol: 'mā',
         contour: '5-5',
-        color: '#00E676', // verde vibrante
+        color: '#4FD69C', // jade
         description: 'Tom alto, plano e sustentado como nota musical.',
         iconPitch: 'M 4 8 L 28 8',
       };
@@ -31,7 +31,7 @@ export function getToneInfo(tom: number): ToneInfo {
         shortName: '2º Tom (má)',
         symbol: 'má',
         contour: '3-5',
-        color: '#00E5FF', // ciano
+        color: '#62C6F5', // céu
         description: 'Tom que sobe do tom médio ao alto, como uma dúvida.',
         iconPitch: 'M 4 24 L 28 8',
       };
@@ -42,7 +42,7 @@ export function getToneInfo(tom: number): ToneInfo {
         shortName: '3º Tom (mǎ)',
         symbol: 'mǎ',
         contour: '2-1-4',
-        color: '#FFD600', // amarelo âmbar
+        color: '#E3B04B', // dourado
         description: 'Tom desce fundo na garganta e sobe em seguida.',
         iconPitch: 'M 4 12 L 16 26 L 28 8',
       };
@@ -53,7 +53,7 @@ export function getToneInfo(tom: number): ToneInfo {
         shortName: '4º Tom (mà)',
         symbol: 'mà',
         contour: '5-1',
-        color: '#FF5252', // vermelho alerta
+        color: '#F0645A', // cinábrio
         description: 'Tom cai com força e rapidez, como um comando firme.',
         iconPitch: 'M 4 8 L 28 26',
       };
@@ -64,7 +64,7 @@ export function getToneInfo(tom: number): ToneInfo {
         shortName: 'Neutro (ma)',
         symbol: 'ma',
         contour: '3',
-        color: '#B0B0B0', // cinza amoled
+        color: '#9A9288', // cinza-papel
         description: 'Pronúncia suave, ágil e sem acento tonal.',
         iconPitch: 'M 14 16 A 2 2 0 1 1 18 16',
       };

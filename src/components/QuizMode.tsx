@@ -1,15 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import {
-  Volume2,
-  Snail,
-  Check,
-  X,
-  Flame,
-  RotateCcw,
-  AlertCircle,
-  HelpCircle,
-  Trophy,
-} from 'lucide-react';
+import { Volume2, Snail, Check, X, Flame, ArrowRight, CircleAlert } from 'lucide-react';
 import { VocabItem } from '../types';
 import { createQuizQuestion, QuizQuestion, getToneInfo } from '../utils/quizLogic';
 import { mandarinAudio } from '../utils/audio';
@@ -109,20 +99,18 @@ export const QuizMode: React.FC<QuizModeProps> = ({
 
   if (onlyMistakes && mistakeIds.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center p-8 text-center text-white max-w-md mx-auto my-auto">
-        <div className="w-16 h-16 rounded-full bg-[#00E676]/20 border border-[#00E676] flex items-center justify-center mb-4">
-          <Trophy size={32} className="text-[#00E676]" />
-        </div>
-        <h3 className="text-xl font-bold mb-1">Nenhum erro pendente!</h3>
-        <p className="text-sm text-[#B0B0B0] mb-5">
-          Você revisou todas as palavras que errou anteriormente com sucesso.
-        </p>
+      <div className="flex-1 flex flex-col items-center justify-center p-8 text-center max-w-md mx-auto">
+        <span className="stamp seal-outline w-20 h-20 text-5xl text-jade mb-5" lang="zh-CN" aria-hidden="true">
+          好
+        </span>
+        <h3 className="font-display text-2xl font-bold mb-2">Nenhum erro pendente</h3>
+        <p className="text-sm text-paper-3 mb-6">Você revisou todas as palavras que tinha errado.</p>
         <button
           type="button"
           onClick={() => setOnlyMistakes(false)}
-          className="py-3 px-6 rounded-xl bg-white text-black font-bold text-sm btn-amoled-touch"
+          className="h-12 px-6 rounded-full bg-paper text-ink font-bold text-sm tap"
         >
-          Voltar ao Treino Completo
+          Voltar ao treino completo
         </button>
       </div>
     );
@@ -130,128 +118,115 @@ export const QuizMode: React.FC<QuizModeProps> = ({
 
   if (!question) {
     return (
-      <div className="flex flex-col items-center justify-center p-8 text-center text-[#B0B0B0]">
-        <p className="text-sm">Carregando perguntas...</p>
+      <div className="flex-1 flex items-center justify-center p-8 text-center text-paper-3">
+        <p className="text-sm">Carregando perguntas…</p>
       </div>
     );
   }
 
   const toneInfo = getToneInfo(question.target.tom);
+  const isAudio = question.type === 'audio_to_hanzi';
 
   return (
-    <div className="w-full h-full flex flex-col justify-between max-w-2xl mx-auto px-3 py-1">
-      {/* Top Header Controls: Filter "Revisar Erros", Score, Streak */}
-      <div className="flex items-center justify-between mb-2">
-        {/* Toggle Revisar Apenas Erradas */}
+    <div className="w-full h-full flex flex-col max-w-2xl mx-auto min-h-0 pt-3">
+      {/* Topo: revisar erros + placar */}
+      <div className="flex items-center justify-between mb-3">
         <button
           type="button"
           onClick={() => setOnlyMistakes(!onlyMistakes)}
-          className={`flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg border transition-all btn-amoled-touch ${
-            onlyMistakes
-              ? 'bg-[#FF5252]/20 text-[#FF5252] border-[#FF5252]/60 font-semibold'
-              : 'bg-[#111111] text-[#B0B0B0] border-[#262626] hover:text-white'
+          className={`h-8 flex items-center gap-1.5 text-xs px-3 rounded-full border font-semibold tap ${
+            onlyMistakes ? 'bg-seal text-paper border-seal' : 'text-paper-3 border-line'
           }`}
-          aria-label={onlyMistakes ? 'Treino geral' : 'Revisar apenas erradas'}
+          aria-pressed={onlyMistakes}
+          aria-label={onlyMistakes ? 'Voltar ao treino geral' : 'Revisar só as erradas'}
         >
-          <AlertCircle size={14} className={onlyMistakes ? 'text-[#FF5252]' : 'text-[#888888]'} />
-          <span>Erros ({mistakeIds.length})</span>
+          <CircleAlert size={14} />
+          <span>Revisar erros ({mistakeIds.length})</span>
         </button>
 
-        {/* Score & Streak */}
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-1 text-xs font-bold text-[#FF9100] bg-[#FF9100]/10 px-2.5 py-1 rounded-full border border-[#FF9100]/30">
-            <Flame size={14} className="fill-[#FF9100]" />
-            <span>{currentStreak}</span>
-          </div>
-
-          <div className="flex items-center gap-1 text-xs font-mono font-bold text-white bg-[#111111] px-2.5 py-1 rounded-full border border-[#262626]">
-            <span>{quizScore}/{quizTotal}</span>
-          </div>
+        <div className="flex items-center gap-2 text-xs tabular-nums">
+          <span className="flex items-center gap-1 text-gold font-bold">
+            <Flame size={14} className="fill-gold/30" /> {currentStreak}
+          </span>
+          <span className="text-paper-4">|</span>
+          <span className="text-paper-2 font-semibold">
+            {quizScore}
+            <span className="text-paper-4">/{quizTotal}</span>
+          </span>
         </div>
       </div>
 
-      {/* Question Card Box */}
-      <div className="bg-[#0A0A0A] border border-[#222222] rounded-2xl p-4 mb-3 flex flex-col items-center justify-center text-center shadow-lg relative min-h-[170px]">
-        {/* Question Type Tag */}
-        <div className="absolute top-2.5 left-3 text-[10px] font-mono text-[#777777] uppercase tracking-wider flex items-center gap-1">
-          <HelpCircle size={11} />
-          <span>
-            {question.type === 'audio_to_hanzi' ? 'Ouça e selecione o Hanzi' : 'Identifique o Significado'}
-          </span>
-        </div>
+      {/* Pergunta */}
+      <div className="relative rounded-2xl border border-line bg-ink-1 px-4 pt-4 pb-5 flex flex-col items-center text-center min-h-[190px]">
+        <p className="eyebrow self-start">{isAudio ? 'Ouça e escolha o Hanzi' : 'O que significa?'}</p>
 
-        {/* Dynamic Question Presentation */}
-        {question.type === 'audio_to_hanzi' ? (
-          <div className="flex flex-col items-center justify-center my-2">
+        {isAnswered && (
+          <span
+            className={`stamp seal-outline absolute top-3 right-3 w-11 h-11 text-2xl ${isCorrect ? 'text-jade' : 'text-seal'}`}
+            lang="zh-CN"
+            aria-label={isCorrect ? 'Certo' : 'Errado'}
+          >
+            {isCorrect ? '对' : '错'}
+          </span>
+        )}
+
+        {isAudio ? (
+          <div className="flex-1 flex flex-col items-center justify-center gap-3 mt-3">
             <button
               type="button"
               onClick={() => playQuestionAudio(1.0)}
-              className="w-20 h-20 rounded-full bg-[#111111] border-2 border-[#00E676] hover:bg-[#1A1A1A] text-[#00E676] flex items-center justify-center shadow-[0_0_20px_rgba(0,230,118,0.25)] btn-amoled-touch mb-2"
-              aria-label="Tocar áudio em mandarim"
+              className="w-[84px] h-[84px] rounded-full bg-seal text-paper flex items-center justify-center tap"
+              aria-label="Ouvir a palavra em mandarim"
             >
               <Volume2 size={36} />
             </button>
-            <div className="flex items-center gap-2">
-              <span className="text-xs text-[#B0B0B0]">Toque para ouvir novamente:</span>
-              <button
-                type="button"
-                onClick={() => playQuestionAudio(0.65)}
-                className="text-xs text-[#00E5FF] underline font-medium hover:text-white flex items-center gap-1"
-              >
-                <Snail size={12} />
-                <span>Lento (0.65x)</span>
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => playQuestionAudio(0.65)}
+              className="h-9 px-4 rounded-full bg-sky/10 text-sky text-xs font-bold flex items-center gap-1.5 tap"
+            >
+              <Snail size={14} /> Ouvir devagar
+            </button>
           </div>
         ) : (
-          /* Hanzi to PT: Giant Hanzi on screen */
-          <div className="flex flex-col items-center justify-center my-1">
-            <div className="font-hanzi text-6xl sm:text-7xl font-bold text-white tracking-wide">
+          <div className="flex-1 flex flex-col items-center justify-center mt-2">
+            <div className="font-hanzi text-[64px] sm:text-7xl font-bold text-paper leading-none" lang="zh-CN">
               {question.target.hanzi}
             </div>
-            <div className="flex items-center gap-2 mt-1">
-              <span className="text-lg font-bold text-[#888888] font-sans-sc">
-                {question.target.pinyin}
-              </span>
-              <button
-                type="button"
-                onClick={() => playQuestionAudio(1.0)}
-                className="p-1 rounded-full text-[#00E676] hover:bg-[#1A1A1A]"
-                title="Ouvir som"
-              >
-                <Volume2 size={16} />
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => playQuestionAudio(1.0)}
+              className="mt-3 h-9 px-3 rounded-full flex items-center gap-2 text-paper-2 tap"
+              aria-label="Ouvir a palavra"
+            >
+              <span className="font-pinyin text-lg font-semibold">{question.target.pinyin}</span>
+              <Volume2 size={16} className="text-paper-3" />
+            </button>
           </div>
         )}
 
-        {/* Revealed info after user answers */}
         {isAnswered && (
-          <div className="mt-2 text-xs font-semibold text-[#B0B0B0] flex items-center gap-2">
-            <span className="text-xl">{question.target.icone}</span>
-            <span className="text-white font-bold">{question.target.hanzi}</span>
-            <span>({question.target.pinyin})</span>
-            <span className="text-[#00E676]">➔ {question.target.traducao}</span>
+          <div className="rise mt-3 w-full flex items-center justify-center gap-2 text-sm border-t border-line pt-3">
+            <span className="text-xl" aria-hidden="true">{question.target.icone}</span>
+            <span className="font-hanzi font-bold text-paper" lang="zh-CN">{question.target.hanzi}</span>
+            <span className="font-pinyin" style={{ color: toneInfo.color }}>{question.target.pinyin}</span>
+            <span className="text-paper-4">=</span>
+            <span className="font-display text-paper-2">{question.target.traducao}</span>
           </div>
         )}
       </div>
 
-      {/* 4 Quiz Options */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 flex-1 mb-2">
+      {/* Opções */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">
         {question.options.map((option, idx) => {
           const isThisSelected = selectedId === option.id;
           const isTarget = option.id === question.target.id;
 
-          let btnStyle = 'bg-[#0B0B0B] border-[#222222] text-white hover:border-[#444444]';
-
+          let btnStyle = 'border-line bg-ink-1';
           if (isAnswered) {
-            if (isTarget) {
-              btnStyle = 'bg-[#00E676]/20 border-[#00E676] text-white shadow-[0_0_15px_rgba(0,230,118,0.3)] ring-2 ring-[#00E676]';
-            } else if (isThisSelected && !isTarget) {
-              btnStyle = 'bg-[#FF5252]/20 border-[#FF5252] text-white shadow-[0_0_15px_rgba(255,82,82,0.3)] ring-2 ring-[#FF5252]';
-            } else {
-              btnStyle = 'bg-black border-[#181818] opacity-35';
-            }
+            if (isTarget) btnStyle = 'border-jade bg-jade/10';
+            else if (isThisSelected) btnStyle = 'border-seal bg-seal/10';
+            else btnStyle = 'border-line bg-ink opacity-30';
           }
 
           return (
@@ -260,66 +235,55 @@ export const QuizMode: React.FC<QuizModeProps> = ({
               type="button"
               onClick={() => handleSelectOption(option)}
               disabled={isAnswered}
-              className={`relative flex items-center justify-between p-3.5 rounded-xl border text-left transition-all btn-amoled-touch ${btnStyle}`}
-              aria-label={`Opção ${idx + 1}`}
+              className={`min-h-[58px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl border-[1.5px] text-left tap ${btnStyle}`}
+              aria-label={`Opção ${String.fromCharCode(65 + idx)}`}
             >
-              <div className="flex items-center gap-3">
-                <span className="w-6 h-6 rounded-md bg-[#181818] border border-[#2E2E2E] text-xs font-mono flex items-center justify-center text-[#888888]">
-                  {String.fromCharCode(65 + idx)}
+              <span className="w-7 h-7 shrink-0 rounded-full border border-line-2 text-[11px] font-bold flex items-center justify-center text-paper-3">
+                {String.fromCharCode(65 + idx)}
+              </span>
+
+              {isAudio ? (
+                <span className="flex-1 flex items-baseline gap-2 min-w-0">
+                  <span className="font-hanzi text-2xl font-bold text-paper" lang="zh-CN">{option.hanzi}</span>
+                  {isAnswered && <span className="font-pinyin text-xs text-paper-3 truncate">{option.pinyin}</span>}
                 </span>
+              ) : (
+                <span className="flex-1 flex items-center gap-2.5 min-w-0">
+                  <span className="text-xl" aria-hidden="true">{option.icone}</span>
+                  <span className="text-[15px] font-semibold text-paper leading-tight">{option.traducao}</span>
+                </span>
+              )}
 
-                {question.type === 'audio_to_hanzi' ? (
-                  /* Shows Hanzi + Pinyin in choices */
-                  <div>
-                    <span className="font-hanzi text-2xl font-bold text-white mr-2">
-                      {option.hanzi}
-                    </span>
-                    <span className="text-xs text-[#888888] font-sans-sc">
-                      {option.pinyin}
-                    </span>
-                  </div>
-                ) : (
-                  /* Shows Portuguese translation in choices */
-                  <div className="flex items-center gap-2">
-                    <span className="text-xl">{option.icone}</span>
-                    <span className="text-sm font-semibold text-white">
-                      {option.traducao}
-                    </span>
-                  </div>
-                )}
-              </div>
-
-              {/* Status indicator icon */}
               {isAnswered && isTarget && (
-                <div className="bg-[#00E676] text-black rounded-full p-1">
+                <span className="w-6 h-6 shrink-0 rounded-full bg-jade text-ink flex items-center justify-center">
                   <Check size={14} strokeWidth={3} />
-                </div>
+                </span>
               )}
               {isAnswered && isThisSelected && !isTarget && (
-                <div className="bg-[#FF5252] text-white rounded-full p-1">
+                <span className="w-6 h-6 shrink-0 rounded-full bg-seal text-paper flex items-center justify-center">
                   <X size={14} strokeWidth={3} />
-                </div>
+                </span>
               )}
             </button>
           );
         })}
       </div>
 
-      {/* Bottom Button to advance */}
-      <div className="w-full pt-2 flex items-center justify-center">
+      <div className="flex-1" />
+
+      {/* Avançar */}
+      <div className="shrink-0 py-2.5 min-h-[68px] flex items-center">
         {isAnswered ? (
           <button
             type="button"
             onClick={nextQuestion}
-            className="w-full py-3.5 px-6 rounded-xl bg-white text-black font-bold text-sm btn-amoled-touch flex items-center justify-center gap-2 shadow-[0_0_15px_rgba(255,255,255,0.2)]"
+            className="rise w-full h-12 rounded-full bg-paper text-ink font-bold text-[15px] flex items-center justify-center gap-2 tap"
           >
-            <span>Próxima Pergunta</span>
-            <RotateCcw size={16} />
+            <span>Próxima pergunta</span>
+            <ArrowRight size={18} />
           </button>
         ) : (
-          <p className="text-[11px] text-[#666666] text-center font-mono py-1">
-            Selecione uma das 4 opções acima
-          </p>
+          <p className="w-full text-xs text-paper-4 text-center">Escolha uma das 4 opções</p>
         )}
       </div>
     </div>

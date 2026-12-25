@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Search, X, Volume2, Star, CheckCircle, Sparkles } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Search, X, Volume2, Star, Check } from 'lucide-react';
 import { VocabItem, CategoryKey } from '../types';
 import { CATEGORIES } from '../data/vocabulary';
 import { mandarinAudio } from '../utils/audio';
@@ -32,6 +32,21 @@ export const VocabularyListModal: React.FC<VocabularyListModalProps> = ({
   const [filterCategory, setFilterCategory] = useState<CategoryKey>('todas');
   const [filterType, setFilterType] = useState<'all' | 'favorites' | 'learned'>('all');
 
+  // Fecha com Esc e trava a rolagem do fundo enquanto está aberta
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const filtered = vocabList.filter(item => {
@@ -59,194 +74,164 @@ export const VocabularyListModal: React.FC<VocabularyListModalProps> = ({
     return true;
   });
 
+  const typeFilters: { key: typeof filterType; label: string; count: number }[] = [
+    { key: 'all', label: 'Todas', count: vocabList.length },
+    { key: 'favorites', label: 'Favoritas', count: favoriteIds.length },
+    { key: 'learned', label: 'Aprendidas', count: learnedIds.length },
+  ];
+
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 flex flex-col justify-end sm:justify-center sm:items-center p-0 sm:p-4 fade-in duration-200">
-      <div className="w-full sm:max-w-2xl h-[92vh] sm:h-[85vh] bg-[#0A0A0A] border-t sm:border border-[#262626] sm:rounded-2xl flex flex-col overflow-hidden shadow-2xl">
-        {/* Header */}
-        <div className="p-4 border-b border-[#1E1E1E] flex items-center justify-between">
+    <div
+      className="fixed inset-0 z-50 bg-black/85 flex flex-col justify-end sm:justify-center sm:items-center sm:p-4"
+      onClick={e => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Lista de palavras"
+    >
+      <div className="rise w-full sm:max-w-2xl h-[92dvh] sm:h-[85vh] bg-ink border-t sm:border border-line rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden">
+        <div className="pt-2.5 flex justify-center sm:hidden" aria-hidden="true">
+          <span className="w-10 h-1 rounded-full bg-line-2" />
+        </div>
+
+        {/* Cabeçalho */}
+        <div className="px-5 pt-3 pb-3 flex items-start justify-between">
           <div>
-            <h2 className="text-base font-bold text-white flex items-center gap-2">
-              <span>Banco de Vocabulário</span>
-              <span className="text-xs px-2 py-0.5 rounded-full bg-[#1A1A1A] text-[#00E676] font-mono">
-                {vocabList.length} palavras
-              </span>
+            <h2 className="font-display text-2xl font-bold leading-tight">
+              Palavras <span className="font-hanzi text-seal" lang="zh-CN">词</span>
             </h2>
-            <p className="text-xs text-[#888888]">
-              {learnedIds.length} aprendidas • {favoriteIds.length} favoritas
+            <p className="text-xs text-paper-3 mt-1 tabular-nums">
+              {vocabList.length} no total · {learnedIds.length} aprendidas · {favoriteIds.length} favoritas
             </p>
           </div>
-
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-xl bg-[#141414] border border-[#2E2E2E] text-[#B0B0B0] hover:text-white btn-amoled-touch"
+            className="w-10 h-10 flex items-center justify-center rounded-full border border-line text-paper-2 tap"
             aria-label="Fechar lista"
           >
             <X size={18} />
           </button>
         </div>
 
-        {/* Search & Filters */}
-        <div className="p-3 border-b border-[#1A1A1A] space-y-2 bg-black">
-          {/* Search Input */}
+        {/* Busca e filtros */}
+        <div className="px-5 pb-3 space-y-2.5 border-b border-line">
           <div className="relative">
-            <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#666666]" />
+            <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-paper-4" />
             <input
-              type="text"
+              type="search"
               value={searchTerm}
               onChange={e => setSearchTerm(e.target.value)}
-              placeholder="Buscar por Hanzi, Pinyin ou Português..."
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#121212] border border-[#2A2A2A] text-white placeholder-[#666666] text-xs focus:outline-none focus:border-[#00E676]"
+              placeholder="Hanzi, pinyin ou português"
+              className="w-full h-11 pl-11 pr-16 rounded-full bg-ink-2 border border-line text-paper placeholder:text-paper-4 text-sm focus:outline-none focus:border-gold"
             />
             {searchTerm && (
               <button
                 type="button"
                 onClick={() => setSearchTerm('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[#888888]"
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-xs text-paper-3 tap"
               >
                 Limpar
               </button>
             )}
           </div>
 
-          {/* Type Selector (Todos / Favoritos / Aprendidas) */}
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-            <button
-              type="button"
-              onClick={() => setFilterType('all')}
-              className={`text-xs px-3 py-1.5 rounded-lg border font-medium whitespace-nowrap btn-amoled-touch ${
-                filterType === 'all'
-                  ? 'bg-white text-black border-white'
-                  : 'bg-[#111111] text-[#888888] border-[#222222]'
-              }`}
-            >
-              Todos ({vocabList.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setFilterType('favorites')}
-              className={`text-xs px-3 py-1.5 rounded-lg border font-medium whitespace-nowrap flex items-center gap-1 btn-amoled-touch ${
-                filterType === 'favorites'
-                  ? 'bg-[#FFD600] text-black border-[#FFD600]'
-                  : 'bg-[#111111] text-[#888888] border-[#222222]'
-              }`}
-            >
-              <Star size={12} fill={filterType === 'favorites' ? 'black' : 'none'} />
-              <span>Favoritos ({favoriteIds.length})</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setFilterType('learned')}
-              className={`text-xs px-3 py-1.5 rounded-lg border font-medium whitespace-nowrap flex items-center gap-1 btn-amoled-touch ${
-                filterType === 'learned'
-                  ? 'bg-[#00E676] text-black border-[#00E676]'
-                  : 'bg-[#111111] text-[#888888] border-[#222222]'
-              }`}
-            >
-              <CheckCircle size={12} />
-              <span>Aprendidas ({learnedIds.length})</span>
-            </button>
-          </div>
-
-          {/* Category Pills */}
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar -mx-5 px-5">
+            {typeFilters.map(f => (
+              <button
+                key={f.key}
+                type="button"
+                onClick={() => setFilterType(f.key)}
+                className={`h-8 px-3 rounded-full border text-xs font-semibold whitespace-nowrap tap ${
+                  filterType === f.key ? 'bg-paper text-ink border-paper' : 'text-paper-3 border-line'
+                }`}
+              >
+                {f.label} <span className="opacity-60 tabular-nums">{f.count}</span>
+              </button>
+            ))}
+            <span className="w-px h-5 bg-line mx-1 shrink-0" aria-hidden="true" />
             {CATEGORIES.map(cat => (
               <button
                 key={cat.key}
                 type="button"
                 onClick={() => setFilterCategory(cat.key as CategoryKey)}
-                className={`text-[11px] px-2.5 py-1 rounded-md border whitespace-nowrap btn-amoled-touch ${
-                  filterCategory === cat.key
-                    ? 'bg-[#222222] text-[#00E676] border-[#00E676]/60 font-semibold'
-                    : 'bg-[#0E0E0E] text-[#777777] border-[#1C1C1C]'
+                className={`h-8 px-3 rounded-full border text-xs whitespace-nowrap tap ${
+                  filterCategory === cat.key ? 'border-seal text-seal bg-seal-soft font-semibold' : 'text-paper-3 border-line'
                 }`}
               >
-                <span>{cat.icone} {cat.nome}</span>
+                {cat.icone} {cat.nome}
               </button>
             ))}
           </div>
         </div>
 
-        {/* List of Words */}
-        <div className="flex-1 overflow-y-auto p-3 space-y-2">
+        {/* Lista */}
+        <div className="flex-1 overflow-y-auto px-3 py-2">
           {filtered.length === 0 ? (
-            <div className="text-center py-12 text-[#666666] text-xs">
-              Nenhuma palavra encontrada com esses filtros.
-            </div>
+            <div className="text-center py-16 text-paper-4 text-sm">Nenhuma palavra com esses filtros.</div>
           ) : (
-            filtered.map(item => {
-              const isFav = favoriteIds.includes(item.id);
-              const isLrn = learnedIds.includes(item.id);
+            <ul className="divide-y divide-line">
+              {filtered.map(item => {
+                const isFav = favoriteIds.includes(item.id);
+                const isLrn = learnedIds.includes(item.id);
 
-              return (
-                <div
-                  key={item.id}
-                  className="p-3 bg-[#0D0D0D] border border-[#1E1E1E] rounded-xl flex items-center justify-between hover:border-[#333333] transition-colors"
-                >
-                  {/* Left: Tap to study this word */}
-                  <div
-                    onClick={() => {
-                      onSelectWord(item);
-                      onClose();
-                    }}
-                    className="flex items-center gap-3 flex-1 cursor-pointer"
-                  >
-                    <span className="text-2xl filter drop-shadow">{item.icone}</span>
-                    <div>
-                      <div className="flex items-baseline gap-2">
-                        <span className="font-hanzi text-xl font-bold text-white">
-                          {item.hanzi}
+                return (
+                  <li key={item.id} className="flex items-center gap-2 py-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onSelectWord(item);
+                        onClose();
+                      }}
+                      className="flex items-center gap-3 flex-1 min-w-0 text-left px-2 py-1.5 rounded-xl tap"
+                      aria-label={`Estudar ${item.hanzi}, ${item.traducao}`}
+                    >
+                      <span className="font-hanzi text-[24px] font-bold text-paper min-w-[2.2em] whitespace-nowrap shrink-0 leading-none" lang="zh-CN">
+                        {item.hanzi}
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block font-pinyin text-[13px] font-semibold text-paper-2 truncate">{item.pinyin}</span>
+                        <span className="block text-[13px] text-paper-3 leading-tight truncate">
+                          {item.icone} {item.traducao}
                         </span>
-                        <span className="text-xs font-semibold text-[#888888]">
-                          {item.pinyin}
-                        </span>
-                      </div>
-                      <p className="text-xs text-[#00E676] font-medium leading-tight">
-                        {item.traducao}
-                      </p>
+                      </span>
+                    </button>
+
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => mandarinAudio.speak(item.hanzi, 1.0)}
+                        className="w-9 h-9 flex items-center justify-center rounded-full text-paper-2 tap"
+                        aria-label={`Ouvir ${item.hanzi}`}
+                      >
+                        <Volume2 size={16} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onToggleFavorite(item.id)}
+                        className={`w-9 h-9 flex items-center justify-center rounded-full tap ${isFav ? 'text-gold' : 'text-paper-4'}`}
+                        aria-pressed={isFav}
+                        aria-label="Favoritar"
+                      >
+                        <Star size={16} fill={isFav ? 'currentColor' : 'none'} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onToggleLearned(item.id)}
+                        className={`w-9 h-9 flex items-center justify-center rounded-full tap ${
+                          isLrn ? 'text-ink bg-jade' : 'text-paper-4 border border-line'
+                        }`}
+                        aria-pressed={isLrn}
+                        aria-label="Marcar como aprendida"
+                      >
+                        <Check size={15} strokeWidth={2.75} />
+                      </button>
                     </div>
-                  </div>
-
-                  {/* Right Actions: Audio, Fav, Learned */}
-                  <div className="flex items-center gap-1.5 ml-2">
-                    <button
-                      type="button"
-                      onClick={() => mandarinAudio.speak(item.hanzi, 1.0)}
-                      className="p-2 rounded-lg bg-[#141414] border border-[#262626] text-[#00E676] hover:bg-[#1C1C1C] btn-amoled-touch"
-                      title="Ouvir pronúncia"
-                    >
-                      <Volume2 size={15} />
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => onToggleFavorite(item.id)}
-                      className={`p-2 rounded-lg border btn-amoled-touch ${
-                        isFav
-                          ? 'bg-[#FFD600]/20 text-[#FFD600] border-[#FFD600]/60'
-                          : 'bg-[#141414] text-[#555555] border-[#262626]'
-                      }`}
-                      title="Favoritar"
-                    >
-                      <Star size={15} fill={isFav ? '#FFD600' : 'none'} />
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => onToggleLearned(item.id)}
-                      className={`p-2 rounded-lg border btn-amoled-touch ${
-                        isLrn
-                          ? 'bg-[#00E676]/20 text-[#00E676] border-[#00E676]/60'
-                          : 'bg-[#141414] text-[#555555] border-[#262626]'
-                      }`}
-                      title="Marcar como aprendida"
-                    >
-                      <CheckCircle size={15} />
-                    </button>
-                  </div>
-                </div>
-              );
-            })
+                  </li>
+                );
+              })}
+            </ul>
           )}
         </div>
       </div>

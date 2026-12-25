@@ -1,16 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import {
-  ChevronLeft,
-  ChevronRight,
-  Shuffle,
-  Star,
-  CheckCircle,
-  Eye,
-  EyeOff,
-  Grid,
-  Bookmark,
-  Sparkles,
-} from 'lucide-react';
+import { ChevronLeft, ChevronRight, Shuffle, Star, Check, Eye, EyeOff, Grid3x3 } from 'lucide-react';
 import { VocabItem } from '../types';
 import { TianzigeGrid } from './TianzigeGrid';
 import { AudioControls } from './AudioControls';
@@ -74,213 +63,172 @@ export const StudyMode: React.FC<StudyModeProps> = ({
 
   if (!currentItem) {
     return (
-      <div className="flex flex-col items-center justify-center p-8 text-center text-[#B0B0B0]">
+      <div className="flex flex-col items-center justify-center p-8 text-center text-paper-3">
         <p className="text-sm">Nenhuma palavra encontrada nesta categoria.</p>
       </div>
     );
   }
 
+  const hide = hidePinyinAndTranslation;
+
   return (
-    <div className="w-full h-full flex flex-col justify-between max-w-4xl mx-auto overflow-hidden min-h-0">
-      {/* ========================================================
-          RESPONSIVE CONTENT:
-          - In Landscape: 2 columns (50% left Tianzige, 50% right Details)
-          - In Portrait: Vertical stack optimized for mobile
-         ======================================================== */}
-      <div className="flex-1 flex flex-col landscape:flex-row landscape:items-center landscape:justify-center landscape:gap-4 landscape:overflow-hidden min-h-0 overflow-y-auto pb-4 landscape:pb-0">
-        
-        {/* LEFT COLUMN (Landscape) / TOP (Portrait): Tianzige Calligraphy Box */}
-        <div className="flex flex-col items-center justify-center pt-1 pb-1 landscape:w-1/2 landscape:h-full landscape:overflow-y-auto landscape:justify-center">
-          {/* Header Bar above Tianzige */}
-          <div className="w-full max-w-[320px] sm:max-w-[360px] flex items-center justify-between px-1 mb-1">
-            <span className="text-[10px] font-mono uppercase tracking-wider text-[#777777] whitespace-nowrap truncate mr-2">
-              {currentItem.categoriaNome} • {currentIndex + 1}/{vocabList.length}
+    <div className="w-full h-full flex flex-col max-w-4xl mx-auto min-h-0">
+      <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar flex flex-col landscape:flex-row landscape:items-start landscape:gap-6 pb-3">
+        {/* ===== Grade + ferramentas ===== */}
+        <section className="flex flex-col items-center pt-2 landscape:w-1/2 landscape:sticky landscape:top-0">
+          <div className="w-full max-w-[340px] flex items-center justify-between mb-2.5 short:mb-1.5">
+            <span className="eyebrow truncate mr-2">
+              {currentItem.categoriaNome}
+              <span className="text-paper-4"> · </span>
+              <span className="text-paper-2 tabular-nums">
+                {currentIndex + 1}/{vocabList.length}
+              </span>
             </span>
 
-            <div className="flex items-center gap-1.5">
-              {/* Grid Toggle: Tianzige vs Mizige */}
+            <div className="flex items-center gap-1.5 shrink-0">
               <button
                 type="button"
                 onClick={() => setGridType(gridType === 'mi' ? 'tian' : 'mi')}
-                className="flex items-center gap-1 text-[10px] px-2 py-0.5 rounded bg-[#111111] border border-[#262626] text-[#B0B0B0] hover:text-white btn-amoled-touch"
-                title="Alternar entre 田字格 e 米字格"
+                className="h-8 w-8 flex items-center justify-center rounded-full border border-line text-paper-3 tap"
+                aria-label={gridType === 'mi' ? 'Trocar para grade 田字格' : 'Trocar para grade 米字格'}
+                title="Alternar 田字格 / 米字格"
               >
-                <Grid size={11} />
-                <span>{gridType === 'mi' ? '米字格' : '田字格'}</span>
+                <Grid3x3 size={15} />
               </button>
-
-              {/* Hide Pinyin / Translation for Reading Test */}
               <button
                 type="button"
-                onClick={() => setHidePinyinAndTranslation(!hidePinyinAndTranslation)}
-                className={`flex items-center gap-1 text-[10px] px-2 py-0.5 rounded border transition-colors btn-amoled-touch ${
-                  hidePinyinAndTranslation
-                    ? 'bg-[#FFD600]/20 text-[#FFD600] border-[#FFD600]/50'
-                    : 'bg-[#111111] text-[#B0B0B0] border-[#262626]'
+                onClick={() => setHidePinyinAndTranslation(!hide)}
+                className={`h-8 flex items-center gap-1.5 px-3 rounded-full border text-[11px] font-semibold tap ${
+                  hide ? 'bg-gold text-ink border-gold' : 'border-line text-paper-3'
                 }`}
-                title="Ocultar Pinyin e Tradução para testar leitura pura do Hanzi"
+                aria-pressed={hide}
+                title="Esconde pinyin e tradução para treinar a leitura do Hanzi"
               >
-                {hidePinyinAndTranslation ? <EyeOff size={11} /> : <Eye size={11} />}
-                <span>{hidePinyinAndTranslation ? 'Leitura Pura' : 'Normal'}</span>
+                {hide ? <EyeOff size={13} /> : <Eye size={13} />}
+                <span>Leitura pura</span>
               </button>
             </div>
           </div>
 
-          {/* Authentic Tianzige / Mizige Practice Box */}
-          <TianzigeGrid
-            hanzi={currentItem.hanzi}
-            pinyin={currentItem.pinyin}
-            gridType={gridType}
-          />
-        </div>
+          <TianzigeGrid hanzi={currentItem.hanzi} pinyin={currentItem.pinyin} gridType={gridType} />
+        </section>
 
-        {/* RIGHT COLUMN (Landscape) / MIDDLE & BOTTOM (Portrait): Details & Audio */}
-        <div className="flex-1 flex flex-col justify-start px-2 pb-1 landscape:w-1/2 landscape:h-full landscape:overflow-y-auto landscape:space-y-2">
-          
-          {/* Center Card: Pinyin, Translation, Icon & Usage */}
-          <div className="bg-[#0A0A0A] border border-[#222222] rounded-2xl p-3 my-1 shadow-lg relative overflow-hidden">
-            {/* Visual association icon & category badge */}
-            <div className="flex items-start justify-between">
-              <div className="flex items-center gap-2">
-                <span className="text-3xl filter drop-shadow" role="img" aria-label={currentItem.traducao}>
-                  {currentItem.icone}
-                </span>
-                <div>
-                  {/* Pinyin with tone marks */}
-                  <div className="flex items-baseline gap-2">
-                    <span
-                      className={`text-2xl font-bold tracking-wide transition-all ${
-                        hidePinyinAndTranslation
-                          ? 'blur-sm select-none opacity-20'
-                          : 'text-white'
-                      }`}
-                    >
-                      {currentItem.pinyin}
-                    </span>
-                  </div>
-                  {/* Portuguese Translation */}
-                  <p
-                    className={`text-base font-semibold leading-snug transition-all ${
-                      hidePinyinAndTranslation
-                        ? 'blur-sm select-none opacity-20'
-                        : 'text-[#00E676]'
-                    }`}
+        {/* ===== Significado, áudio e contexto ===== */}
+        <section className="mt-4 landscape:mt-2 landscape:w-1/2 flex flex-col gap-3">
+          <div className="rounded-2xl border border-line bg-ink-1 p-4">
+            <div className="flex items-start gap-3">
+              <span className="text-[34px] leading-none mt-0.5" role="img" aria-label={currentItem.traducao}>
+                {currentItem.icone}
+              </span>
+
+              <div className="flex-1 min-w-0">
+                {hide ? (
+                  <button
+                    type="button"
+                    onClick={() => setHidePinyinAndTranslation(false)}
+                    className="w-full text-left tap"
                   >
-                    {currentItem.traducao}
-                  </p>
-                </div>
+                    <span className="block h-7 w-32 rounded-md bg-ink-3" aria-hidden="true" />
+                    <span className="block h-4 w-24 rounded mt-2 bg-ink-3" aria-hidden="true" />
+                    <span className="block text-[11px] text-gold mt-2 font-semibold">Toque para revelar</span>
+                  </button>
+                ) : (
+                  <>
+                    <p className="font-pinyin text-[26px] font-semibold leading-tight tracking-wide text-paper">
+                      {currentItem.pinyin}
+                    </p>
+                    <p className="font-display text-[17px] leading-snug text-paper-2 mt-0.5">{currentItem.traducao}</p>
+                  </>
+                )}
               </div>
 
-              {/* Action Quick Badges (Favorite & Learned) */}
-              <div className="flex items-center gap-1.5">
+              <div className="flex gap-1.5 shrink-0">
                 <button
                   type="button"
                   onClick={() => onToggleFavorite(currentItem.id)}
-                  className={`p-2 rounded-xl border transition-colors btn-amoled-touch ${
-                    isFavorite
-                      ? 'bg-[#FFD600]/20 text-[#FFD600] border-[#FFD600]/60'
-                      : 'bg-black text-[#666666] border-[#222222] hover:text-white'
+                  className={`w-10 h-10 flex items-center justify-center rounded-full border tap ${
+                    isFavorite ? 'bg-gold/15 text-gold border-gold/60' : 'text-paper-4 border-line'
                   }`}
+                  aria-pressed={isFavorite}
                   aria-label={isFavorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
                 >
-                  <Star size={16} fill={isFavorite ? '#FFD600' : 'none'} />
+                  <Star size={17} fill={isFavorite ? 'currentColor' : 'none'} />
                 </button>
-
                 <button
                   type="button"
                   onClick={() => onToggleLearned(currentItem.id)}
-                  className={`p-2 rounded-xl border transition-colors btn-amoled-touch ${
-                    isLearned
-                      ? 'bg-[#00E676]/20 text-[#00E676] border-[#00E676]/60'
-                      : 'bg-black text-[#666666] border-[#222222] hover:text-white'
+                  className={`w-10 h-10 flex items-center justify-center rounded-full border tap ${
+                    isLearned ? 'bg-jade/15 text-jade border-jade/60' : 'text-paper-4 border-line'
                   }`}
+                  aria-pressed={isLearned}
                   aria-label={isLearned ? 'Desmarcar como aprendida' : 'Marcar como aprendida'}
                 >
-                  <CheckCircle size={16} />
+                  <Check size={17} strokeWidth={2.5} />
                 </button>
               </div>
             </div>
 
-            {/* Hidden reveal tap area if user hid translation */}
-            {hidePinyinAndTranslation && (
-              <button
-                type="button"
-                onClick={() => setHidePinyinAndTranslation(false)}
-                className="w-full mt-2 py-1.5 px-3 bg-[#111111] hover:bg-[#181818] border border-dashed border-[#444444] rounded-lg text-xs text-[#FFD600] text-center"
-              >
-                👁️ Toque para revelar Pinyin e Significado
-              </button>
-            )}
-
-            {/* Context & Example sentence for real-world usage */}
-            {!hidePinyinAndTranslation && currentItem.exemplo_curto && (
-              <div className="mt-2 pt-2 border-t border-[#1A1A1A] text-left">
-                <div className="flex items-center gap-1 text-[11px] text-[#888888] font-medium mb-1">
-                  <Sparkles size={11} className="text-[#00E676]" />
-                  <span>Exemplo Cotidiano</span>
-                </div>
-                <p className="font-hanzi text-sm text-white font-medium leading-relaxed">
-                  {currentItem.exemplo_curto.hanzi}
-                </p>
-                <p className="text-xs text-[#B0B0B0] font-pinyin leading-normal">
-                  {currentItem.exemplo_curto.pinyin}
-                </p>
-                <p className="text-xs text-[#00E676] mt-0.5 font-medium leading-tight">
-                  {currentItem.exemplo_curto.traducao}
-                </p>
-              </div>
-            )}
-
-            {/* Radical & Etymology dica if available */}
-            {!hidePinyinAndTranslation && (currentItem.radical || currentItem.dica) && (
-              <div className="mt-2 text-[10px] text-[#777777] bg-black/60 p-2 rounded-lg border border-[#1A1A1A] leading-relaxed">
-                {currentItem.radical && <span className="text-[#B0B0B0] font-medium">Radical: {currentItem.radical} • </span>}
-                {currentItem.dica && <span>{currentItem.dica}</span>}
-              </div>
-            )}
+            <div className="mt-4">
+              <AudioControls
+                hanzi={currentItem.hanzi}
+                tom={currentItem.tom}
+                autoPlay={autoPlay}
+                onToggleAutoPlay={onToggleAutoPlay}
+              />
+            </div>
           </div>
 
-          {/* Audio Controls (Voz Normal 1.0x & Voz Lenta 0.65x + Tone Contour) */}
-          <AudioControls
-            hanzi={currentItem.hanzi}
-            tom={currentItem.tom}
-            autoPlay={autoPlay}
-            onToggleAutoPlay={onToggleAutoPlay}
-          />
-        </div>
+          {!hide && currentItem.exemplo_curto && (
+            <div className="rounded-2xl border border-line p-4 relative overflow-hidden">
+              <span className="absolute left-0 top-4 bottom-4 w-[3px] rounded-r bg-seal" aria-hidden="true" />
+              <p className="eyebrow mb-2">No dia a dia</p>
+              <p className="font-hanzi text-[17px] text-paper leading-relaxed" lang="zh-CN">
+                {currentItem.exemplo_curto.hanzi}
+              </p>
+              <p className="font-pinyin text-[13px] text-paper-3 leading-normal mt-0.5">
+                {currentItem.exemplo_curto.pinyin}
+              </p>
+              <p className="font-display text-sm text-paper-2 mt-1.5 italic">{currentItem.exemplo_curto.traducao}</p>
+            </div>
+          )}
+
+          {!hide && (currentItem.radical || currentItem.dica) && (
+            <div className="rounded-2xl bg-ink-1 border border-line p-4 text-[13px] leading-relaxed">
+              {currentItem.radical && (
+                <p className="text-paper-2">
+                  <span className="eyebrow mr-2">Radical</span>
+                  <span lang="zh-CN">{currentItem.radical}</span>
+                </p>
+              )}
+              {currentItem.dica && <p className="text-paper-3 mt-1.5">{currentItem.dica}</p>}
+            </div>
+          )}
+        </section>
       </div>
 
-      {/* ========================================================
-          BOTTOM THUMB-REACHABLE NAVIGATION BAR (mobile)
-         ======================================================== */}
-      <div className="w-full pt-1 pb-1 px-3 bg-black/95 border-t border-[#1A1A1A] flex items-center justify-between gap-3 shrink-0">
-        {/* Previous Button */}
+      {/* ===== Navegação ===== */}
+      <div className="shrink-0 py-2.5 short:py-1.5 flex items-center gap-2">
         <button
           type="button"
           onClick={handlePrev}
-          className="flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#111111] border border-[#262626] text-white hover:bg-[#1A1A1A] hover:border-[#444444] text-sm font-semibold btn-amoled-touch"
+          className="w-12 h-12 short:h-10 flex items-center justify-center rounded-full border border-line-2 text-paper tap"
           aria-label="Palavra anterior"
         >
-          <ChevronLeft size={20} />
-          <span>Anterior</span>
+          <ChevronLeft size={22} />
         </button>
-
-        {/* Shuffle Random Button */}
         <button
           type="button"
           onClick={handleShuffle}
-          className="p-3 rounded-xl bg-[#111111] border border-[#262626] text-[#B0B0B0] hover:text-white hover:border-[#444444] btn-amoled-touch"
-          aria-label="Aleatório (Misturar palavras)"
+          className="w-12 h-12 short:h-10 flex items-center justify-center rounded-full border border-line-2 text-paper-2 tap"
+          aria-label="Palavra aleatória"
           title="Palavra aleatória"
         >
           <Shuffle size={18} />
         </button>
-
-        {/* Next Button */}
         <button
           type="button"
           onClick={handleNext}
-          className="flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-white text-black hover:bg-[#E0E0E0] text-sm font-bold btn-amoled-touch shadow-[0_0_15px_rgba(255,255,255,0.15)]"
+          className="flex-1 h-12 short:h-10 flex items-center justify-center gap-1.5 rounded-full bg-seal text-paper text-[15px] font-bold tap"
           aria-label="Próxima palavra"
         >
           <span>Próxima</span>
