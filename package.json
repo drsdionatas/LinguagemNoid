@@ -5,9 +5,9 @@
   "description": "LinguagemNoid: aprenda chinês mandarim com Hanzi, Pinyin, caligrafia em Tianzige, áudio zh-CN, modo de associação e quiz. Tema AMOLED.",
   "type": "module",
   "scripts": {
-    "dev": "vite --port=3000 --host=0.0.0.0",
+    "dev": "vite --port=3000",
     "build": "vite build",
-    "preview": "vite preview --host=0.0.0.0",
+    "preview": "vite preview",
     "test": "tsx --test src/utils/quizLogic.test.ts",
     "lint": "tsc --noEmit"
   },
