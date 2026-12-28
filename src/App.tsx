@@ -2,7 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react
 import { List, Flame } from 'lucide-react';
 import { AppMode, CategoryKey, UserStats, VocabItem } from './types';
 import { VOCABULARY_DATA, CATEGORIES } from './data/vocabulary';
-import { INITIAL_USER_STATS, updateStatsOnAnswer } from './utils/quizLogic';
+import { INITIAL_USER_STATS, sanitizeStats, updateStatsOnAnswer } from './utils/quizLogic';
 import { mandarinAudio } from './utils/audio';
 import { StudyMode } from './components/StudyMode';
 
@@ -19,7 +19,7 @@ const AUTOPLAY_KEY = 'linguagemnoid:autoplay:v1';
 function loadStats(): UserStats {
   try {
     const raw = localStorage.getItem(STATS_KEY);
-    if (raw) return { ...INITIAL_USER_STATS, ...JSON.parse(raw) };
+    if (raw) return sanitizeStats(JSON.parse(raw));
   } catch {
     /* ignora dados corrompidos */
   }

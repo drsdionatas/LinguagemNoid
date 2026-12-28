@@ -6,6 +6,7 @@ import {
   pickAnswerOptions,
   createQuizQuestion,
   updateStatsOnAnswer,
+  sanitizeStats,
   INITIAL_USER_STATS
 } from './quizLogic';
 import { VocabItem } from '../types';
@@ -146,4 +147,14 @@ test('updateStatsOnAnswer handles streak and learned list correctly', () => {
   const s4 = updateStatsOnAnswer(s3, true, 'w3');
   assert.equal(s4.currentStreak, 1);
   assert.ok(!s4.mistakeIds.includes('w3'), 'Mistake should be cleared once answered correctly');
+});
+
+test('progresso salvo com tipo errado volta ao padrão', () => {
+  const s = sanitizeStats({ learnedIds: ['a', 'a', 3, null], favoriteIds: 'x', currentStreak: -1, bestStreak: 'z', totalAnswered: 5, totalCorrect: 99 });
+  assert.deepEqual(s.learnedIds, ['a']);
+  assert.deepEqual(s.favoriteIds, []);
+  assert.equal(s.currentStreak, 0);
+  assert.equal(s.bestStreak, 0);
+  assert.equal(s.totalCorrect, 5);
+  assert.deepEqual(sanitizeStats(null).learnedIds, []);
 });

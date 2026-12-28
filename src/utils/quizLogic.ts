@@ -151,3 +151,23 @@ export const INITIAL_USER_STATS: UserStats = {
   totalAnswered: 0,
   totalCorrect: 0,
 };
+
+const idList = (v: unknown): string[] =>
+  Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === 'string' && x.length <= 64))].slice(0, 5000) : [];
+
+const count = (v: unknown): number => (typeof v === 'number' && Number.isSafeInteger(v) && v >= 0 ? v : 0);
+
+/** Valida o progresso lido do aparelho: campo com tipo errado volta ao padrão. */
+export function sanitizeStats(raw: unknown): UserStats {
+  const o = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+  const totalAnswered = count(o.totalAnswered);
+  return {
+    learnedIds: idList(o.learnedIds),
+    favoriteIds: idList(o.favoriteIds),
+    mistakeIds: idList(o.mistakeIds),
+    currentStreak: count(o.currentStreak),
+    bestStreak: count(o.bestStreak),
+    totalAnswered,
+    totalCorrect: Math.min(count(o.totalCorrect), totalAnswered),
+  };
+}

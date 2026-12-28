@@ -1,0 +1,49 @@
+name: Segurança
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 9 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  segredos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Procurar chaves e senhas em todo o histórico
+        run: |
+          docker run --rm -v "$PWD:/repo:ro" \
+            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0='*' \
+            ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --redact --no-banner --verbose
+
+  dependencias:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Falhas conhecidas nas dependências
+        run: npm audit --audit-level=high
+      - run: npm test
+      - run: npm run build
+      - name: O site abre com a política de segurança ligada
+        run: |
+          npx vite preview --port 4173 > /dev/null 2>&1 &
+          sleep 4
+          google-chrome --headless=new --no-sandbox --enable-logging=stderr --virtual-time-budget=8000 --dump-dom http://localhost:4173/ > pagina.html 2> log.txt
+          grep -q 'Content-Security-Policy' pagina.html
+          grep -q 'Estudar' pagina.html
+          ! grep -iE "Content Security Policy|Uncaught" log.txt
